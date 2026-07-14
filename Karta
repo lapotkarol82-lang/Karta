@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karbike Detailing - Karta Lojalnościowa</title>
+    <script src="https://tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        .stamp-active { animation: popIn 0.3s ease-in-out forwards; }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen pb-12">
+
+    <!-- Nagłówek -->
+    <header class="bg-slate-800 border-b border-slate-700 py-6 text-center shadow-lg">
+        <h1 class="text-3xl font-extrabold text-amber-500 tracking-wider uppercase">Karbike Detailing</h1>
+        <p class="text-slate-400 text-sm mt-1"><i class="fa-solid fa-location-dot text-amber-500 mr-1"></i> ul. Polna 15</p>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 mt-6 space-y-6">
+
+        <!-- Karta Lojalnościowa -->
+        <section class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-id-card text-amber-500"></i> Twoja Karta
+                </h2>
+                <span id="stamp-count" class="bg-amber-500/20 text-amber-400 text-xs font-bold px-3 py-1 rounded-full border border-amber-500/30">
+                    0 / 8 pieczątek
+                </span>
+            </div>
+            
+            <p class="text-slate-400 text-xs mb-6">Zbierz 8 pieczątek, aby otrzymać darmowe mycie Premium!</p>
+
+            <!-- Siatka na 8 pieczątek -->
+            <div class="grid grid-cols-4 gap-4" id="stamps-grid">
+                <!-- Wygenerowane przez JS -->
+            </div>
+
+            <!-- Komunikat o nagrodzie -->
+            <div id="reward-box" class="hidden mt-6 bg-emerald-950 border border-emerald-500/30 rounded-xl p-4 text-center">
+                <i class="fa-solid fa-trophy text-emerald-400 text-3xl mb-2"></i>
+                <h3 class="font-bold text-emerald-400 text-lg">Nagroda Gotowa!</h3>
+                <p class="text-sm text-slate-300 mb-2">Pokaż ten kod przy wizycie:</p>
+                <div id="reward-code" class="bg-slate-900 font-mono text-xl text-emerald-400 py-2 rounded-lg border border-emerald-500/20 tracking-widest font-bold"></div>
+            </div>
+        </section>
+
+        <!-- Cennik Usług -->
+        <section class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-bicycle text-amber-500"></i> Cennik Detailingu
+            </h2>
+            <div class="space-y-3 divide-y divide-slate-700/50">
+                <div class="flex justify-between pt-2">
+                    <div>
+                        <h4 class="font-semibold text-sm">Mycie Basic</h4>
+                        <p class="text-xs text-slate-400">Aktywna piana, mycie ręczne, suszenie</p>
+                    </div>
+                    <span class="text-amber-500 font-bold">60 zł</span>
+                </div>
+                <div class="flex justify-between pt-3">
+                    <div>
+                        <h4 class="font-semibold text-sm">Mycie Premium</h4>
+                        <p class="text-xs text-slate-400">Basic + czyszczenie napędu i nabłyszczanie</p>
+                    </div>
+                    <span class="text-amber-500 font-bold">120 zł</span>
+                </div>
+                <div class="flex justify-between pt-3">
+                    <div>
+                        <h4 class="font-semibold text-sm">Pełny Detailing (Bike Spa)</h4>
+                        <p class="text-xs text-slate-400">Demontaż napędu, powłoka ceramiczna ramy</p>
+                    </div>
+                    <span class="text-amber-500 font-bold">250 zł</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ukryty Panel Administratora -->
+        <section class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
+            <details class="group">
+                <summary class="list-none flex justify-between items-center cursor-pointer text-slate-400 hover:text-slate-200">
+                    <span class="text-xs font-semibold uppercase tracking-wider">Panel Obsługi (Karbike)</span>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform group-open:rotate-180"></i>
+                </summary>
+                <div class="mt-4 pt-4 border-t border-slate-700 space-y-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Kod PIN</label>
+                        <input type="password" id="admin-pin" placeholder="••••" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-center text-xl tracking-widest focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="addStamp()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 rounded-lg text-sm transition shadow-md shadow-amber-900/20">
+                            + Dodaj pieczątkę
+                        </button>
+                        <button onclick="resetCard()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-2 rounded-lg text-sm transition">
+                            Resetuj kartę
+                        </button>
+                    </div>
+                    <div id="admin-error" class="hidden text-red-400 text-xs text-center font-medium"></div>
+                </div>
+            </details>
+        </section>
+
+    </main>
+
+    <script>
+        const ADMIN_PIN = "5448"; 
+        const TOTAL_STAMPS = 8;
+
+        let currentStamps = parseInt(localStorage.getItem('karbike_stamps')) || 0;
+
+        const stampsGrid = document.getElementById('stamps-grid');
+        const stampCountText = document.getElementById('stamp-count');
+        const rewardBox = document.getElementById('reward-box');
+        const rewardCode = document.getElementById('reward-code');
+        const adminPinInput = document.getElementById('admin-pin');
+        const adminError = document.getElementById('admin-error');
+
+        function renderCard() {
+            stampsGrid.innerHTML = '';
+            stampCountText.innerText = `${currentStamps} / ${TOTAL_STAMPS} pieczątek`;
+
+            for (let i = 1; i <= TOTAL_STAMPS; i++) {
+                const stampSlot = document.createElement('div');
+                stampSlot.className = `aspect-square rounded-xl border-2 flex items-center justify-center text-xl transition-all duration-300 `;
+                
+                if (i <= currentStamps) {
+                    stampSlot.className += 'bg-amber-500 border-amber-400 text-slate-900 stamp-active shadow-lg shadow-amber-500/20';
+                    stampSlot.innerHTML = '<i class="fa-solid fa-bicycle"></i>';
+                } else {
+                    stampSlot.className += 'border-slate-700 bg-slate-900/50 text-slate-600';
+                    stampSlot.innerHTML = `<span class="text-xs font-bold">${i}</span>`;
+                }
+                stampsGrid.appendChild(stampSlot);
+            }
+
+            if (currentStamps >= TOTAL_STAMPS) {
+                if (!localStorage.getItem('karbike_reward_code')) {
+                    const uniqueCode = 'KB-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                    localStorage.setItem('karbike_reward_code', uniqueCode);
+                }
+                rewardCode.innerText = localStorage.getItem('karbike_reward_code');
+                rewardBox.classList.remove('hidden');
+            } else {
+                rewardBox.classList.add('hidden');
+            }
+        }
+
+        function verifyPin() {
+            if (adminPinInput.value === ADMIN_PIN) {
+                adminError.classList.add('hidden');
+                return true;
+            } else {
+                adminError.innerText = "Nieprawidłowy kod PIN!";
+                adminError.classList.remove('hidden');
+                return false;
+            }
+        }
+
+        function addStamp() {
+            if (!verifyPin()) return;
+            
+            if (currentStamps < TOTAL_STAMPS) {
+                currentStamps++;
+                localStorage.setItem('karbike_stamps', currentStamps);
+                renderCard();
+                adminPinInput.value = '';
+            } else {
+                adminError.innerText = "Karta jest już pełna! Wykorzystaj nagrodę.";
+                adminError.classList.remove('hidden');
+            }
+        }
+
+        function resetCard() {
+            if (!verifyPin()) return;
+            
+            if (confirm("Czy na pewno chcesz zresetować kartę klienta?")) {
+                currentStamps = 0;
+                localStorage.removeItem('karbike_stamps');
+                localStorage.removeItem('karbike_reward_code');
+                renderCard();
+                adminPinInput.value = '';
+            }
+        }
+
+        renderCard();
+    </script>
+</body>
+</html>
